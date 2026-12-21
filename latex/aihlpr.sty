@@ -1,0 +1,174 @@
+%% aihlpr.sty -- "AI uses Human Labour and Planetary Resources" label for LaTeX
+%% https://github.com/AI-HL-PR/label
+%% Label by Jamie Cross, University of Glasgow. Label artwork CC BY 4.0;
+%% this package's code MIT licence.
+%%
+%% The label graphics are the original artwork, traced to vector PDF
+%% (aihlpr-*.pdf). Keep those files next to this one, or in the same TeX tree.
+%%
+%% Usage (preamble):
+%%   \usepackage{aihlpr}          UK spelling: Human Labour
+%%   \usepackage[us]{aihlpr}      US spelling: Human Labor
+%%   \aihlprsetup{involvement=assisted, tools={Claude Opus 5.5},
+%%                tasks={drafting and editing}, reviewer={Jamie Cross}}
+%% In the document:
+%%   \aihlprbanner           variant B: cube and black bar
+%%   \aihlprbanner[reversed] variant C: reversed cube and black bar
+%%   \aihlprstrip            variant D: web strip
+%%   \aihlprlabel            variant A: cube and words on the page (no bar)
+%%   \aihlpricon[2em]        the cube on its own; \aihlpriconreversed[2em]
+%%   \aihlprstatement        the disclosure statement as a paragraph
+%%   \aihlprstatementtext    the statement text alone (for captions, footnotes)
+%%
+%% EU mode: \aihlprsetup{eu=basic|modified|generated} puts the European
+%% Commission's icon in front of the banner, strip or label. Supply the icon
+%% as eu-ai-basic.png, eu-ai-modified.png or eu-ai-generated.png (copies of the
+%% Commission's LABEL_AI_black.png, LABEL_AI MODIFIED_black.png and
+%% LABEL_AI GENERATED_black.png; PDF also works).
+%%
+%% If hyperref is loaded, the label and statement are also written into the
+%% PDF's document information as AIHLPR, AIHLPRInvolvement and AIHLPRStatement.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{aihlpr}[2026/12/21 v1.1 AI uses Human Labour and Planetary Resources label]
+
+\RequirePackage{graphicx}
+\RequirePackage{pgfkeys}
+
+\newcommand\aihlpr@sfx{}
+\newcommand\aihlpr@labourword{labour}
+\newcommand\aihlpr@phrase{AI uses Human Labour and Planetary Resources}
+\DeclareOption{uk}{\renewcommand\aihlpr@sfx{}\renewcommand\aihlpr@labourword{labour}%
+  \renewcommand\aihlpr@phrase{AI uses Human Labour and Planetary Resources}}
+\DeclareOption{us}{\renewcommand\aihlpr@sfx{-us}\renewcommand\aihlpr@labourword{labor}%
+  \renewcommand\aihlpr@phrase{AI uses Human Labor and Planetary Resources}}
+\ProcessOptions\relax
+
+\newcommand\aihlprphrase{\aihlpr@phrase}
+\newcommand\aihlpr@spec{https://github.com/AI-HL-PR/label}
+
+% ---- Settings --------------------------------------------------------------
+\pgfkeys{
+  /aihlpr/.is family, /aihlpr,
+  involvement/.is choice,
+  involvement/assisted/.code  = {\def\aihlpr@inv{assisted}%
+      \def\aihlpr@invtext{produced with the assistance of AI}},
+  involvement/modified/.code  = {\def\aihlpr@inv{modified}%
+      \def\aihlpr@invtext{partly modified with AI}},
+  involvement/generated/.code = {\def\aihlpr@inv{generated}%
+      \def\aihlpr@invtext{generated with AI}},
+  review/.is choice,
+  review/verified/.code = {\def\aihlpr@review{verified}%
+      \def\aihlpr@reviewtext{The output was edited and verified by
+        \aihlpr@reviewer, who takes responsibility for the \aihlpr@kind.}},
+  review/checked/.code  = {\def\aihlpr@review{checked}%
+      \def\aihlpr@reviewtext{The output was checked by \aihlpr@reviewer.}},
+  review/none/.code     = {\def\aihlpr@review{none}%
+      \def\aihlpr@reviewtext{The AI output was not reviewed after generation.}},
+  kind/.store in      = \aihlpr@kind,
+  tools/.store in     = \aihlpr@tools,
+  tasks/.store in     = \aihlpr@tasks,
+  parts/.store in     = \aihlpr@parts,
+  reviewer/.store in  = \aihlpr@reviewer,
+  labour/.store in    = \aihlpr@labour,
+  resources/.store in = \aihlpr@resources,
+  statement/.store in = \aihlpr@custom,
+  metadata/.is if     = aihlpr@meta,
+  eu/.is choice,
+  eu/none/.code      = {\def\aihlpr@eu{}},
+  eu/basic/.code     = {\def\aihlpr@eu{basic}},
+  eu/modified/.code  = {\def\aihlpr@eu{modified}},
+  eu/generated/.code = {\def\aihlpr@eu{generated}},
+}
+\newif\ifaihlpr@meta
+\pgfkeys{/aihlpr,
+  involvement = assisted, review = verified, kind = work,
+  tools = {}, tasks = {}, parts = {}, reviewer = {the author},
+  labour = {data annotators, content moderators and the creators of training data},
+  resources = {energy, water, minerals and land},
+  statement = {}, metadata = true, eu = none}
+
+\newcommand\aihlprsetup[1]{\pgfkeys{/aihlpr,#1}}
+
+% ---- The statement ---------------------------------------------------------
+\newcommand\aihlpr@ifempty[3]{\ifx#1\@empty#2\else#3\fi}
+% Fully expandable, so it can also be written into PDF metadata.
+\newcommand\aihlprstatementtext{%
+  \aihlpr@ifempty\aihlpr@custom{%
+    This \aihlpr@kind\space was \aihlpr@invtext
+    \aihlpr@ifempty\aihlpr@tools{}{\space(\aihlpr@tools)}.%
+    \aihlpr@ifempty\aihlpr@tasks
+      {\aihlpr@ifempty\aihlpr@parts{}{\space AI was used in \aihlpr@parts.}}%
+      {\space AI was used for \aihlpr@tasks
+        \aihlpr@ifempty\aihlpr@parts{}{, in \aihlpr@parts}.}%
+    \space\aihlpr@reviewtext
+    \space AI uses human \aihlpr@labourword, including the often invisible work of
+    \aihlpr@labour, and planetary resources, including \aihlpr@resources.
+    We acknowledge these contributions and costs.%
+  }{\aihlpr@custom}%
+}
+\newcommand\aihlprstatement{\par\noindent\aihlprstatementtext\par}
+
+% ---- The label graphics ----------------------------------------------------
+\newcommand\aihlpricon[1][1.2em]{%
+  \raisebox{-0.18\height}{\includegraphics[height=#1]{aihlpr-icon-black}}}
+\newcommand\aihlpriconreversed[1][1.2em]{%
+  \raisebox{-0.18\height}{\includegraphics[height=#1]{aihlpr-icon-reversed}}}
+
+% EU mode: the Commission's icon, as tall as the label it sits beside
+\newsavebox\aihlpr@box
+\newcommand\aihlpr@with[1]{% #1: the label graphic
+  \par\noindent
+  \ifx\aihlpr@eu\@empty
+    #1%
+  \else
+    \sbox\aihlpr@box{#1}%
+    \IfFileExists{eu-ai-\aihlpr@eu.png}{\def\aihlpr@euf{eu-ai-\aihlpr@eu.png}}{%
+      \IfFileExists{eu-ai-\aihlpr@eu.pdf}{\def\aihlpr@euf{eu-ai-\aihlpr@eu.pdf}}{\let\aihlpr@euf\relax}}%
+    \ifx\aihlpr@euf\relax
+      \PackageWarning{aihlpr}{EU icon file eu-ai-\aihlpr@eu.png not found;
+        printing the label without it}%
+    \else
+      \includegraphics[height=\dimexpr\ht\aihlpr@box+\dp\aihlpr@box\relax]{\aihlpr@euf}%
+      \hspace{0.035\linewidth}%
+    \fi
+    \usebox\aihlpr@box
+  \fi
+  \par}
+% narrower when the EU icon shares the line
+\newcommand\aihlpr@w[1]{\ifx\aihlpr@eu\@empty#1\else0.6\linewidth\fi}
+
+% Variant A: cube and words on the page, for title pages and colophons
+\newcommand\aihlprlabel[1][]{%
+  \aihlpr@with{\includegraphics[width=\ifx\relax#1\relax\aihlpr@w{0.7\linewidth}\else#1\fi]{aihlpr-text\aihlpr@sfx}}}
+
+% Variant B, or C with [reversed]
+\def\aihlprbanner{\@ifnextchar[\aihlpr@banner{\aihlpr@banner[]}}
+\def\aihlpr@banner[#1]{%
+  \def\aihlpr@tmp{#1}\def\aihlpr@rev{reversed}%
+  \ifx\aihlpr@tmp\aihlpr@rev
+    \aihlpr@with{\includegraphics[width=\aihlpr@w{0.85\linewidth}]{aihlpr-banner-reversed\aihlpr@sfx}}%
+  \else
+    \aihlpr@with{\includegraphics[width=\aihlpr@w{0.85\linewidth}]{aihlpr-banner\aihlpr@sfx}}%
+  \fi}
+
+% Variant D
+\newcommand\aihlprstrip[1][]{%
+  \aihlpr@with{\includegraphics[width=\ifx\relax#1\relax\aihlpr@w{0.85\linewidth}\else#1\fi]{aihlpr-strip\aihlpr@sfx}}}
+
+% ---- PDF metadata ----------------------------------------------------------
+\AtBeginDocument{%
+  \ifaihlpr@meta
+    \@ifpackageloaded{hyperref}{%
+        \protected@edef\aihlpr@tmp{\aihlprstatementtext}%
+        \protected@edef\aihlpr@tmpb{%
+          \noexpand\hypersetup{pdfinfo={%
+            AIHLPR={\aihlpr@phrase},
+            AIHLPRInvolvement={\aihlpr@inv},
+            AIHLPREUIcon={\ifx\aihlpr@eu\@empty none\else\aihlpr@eu\fi},
+            AIHLPRSpec={\aihlpr@spec},
+            AIHLPRStatement={\aihlpr@tmp}}}}%
+        \aihlpr@tmpb
+    }{}%
+  \fi}
+
+\endinput

@@ -1,0 +1,51 @@
+{
+  "claim_generator_info": [
+    {
+      "name": "AI-HL-PR label generator",
+      "version": "1.0"
+    }
+  ],
+  "title": "Hyperscale landscape, Fife (render)",
+  "assertions": [
+    {
+      "label": "c2pa.actions",
+      "data": {
+        "actions": [
+          {
+            "action": "c2pa.created",
+            "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia"
+          },
+          {
+            "action": "c2pa.edited",
+            "softwareAgent": {
+              "name": "Image model (name the tool you used)"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "io.github.ai-hl-pr.label",
+      "data": {
+        "label": "AI uses Human Labour and Planetary Resources",
+        "version": "1.0",
+        "spec": "https://github.com/AI-HL-PR/label",
+        "involvement": "modified",
+        "tasks": [
+          "making images or figures"
+        ],
+        "review": "edited and verified",
+        "acknowledges": [
+          "data annotators",
+          "content moderators",
+          "the creators of training data",
+          "energy",
+          "water",
+          "minerals",
+          "land"
+        ],
+        "statement": "This image was partly modified with AI. The output was edited and verified by the author, who takes responsibility for the image. AI uses human labour, including the often invisible work of data annotators, content moderators and the creators of training data, and planetary resources, including energy, water, minerals and land. We acknowledge these contributions and costs."
+      }
+    }
+  ]
+}
